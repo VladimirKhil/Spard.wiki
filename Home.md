@@ -23,13 +23,75 @@ Remember that SPARD represent numbers as strings.
 
 SPARD object syntax resembles JSON syntax a little but it is more optimized for pattern matching and string transformations.
 
+## SPARD objects comparison
+
+TODO: strings and numbers comparison for operator -
+
 # SPARD expressions
 
 SPARD expressions are used to describe limited or unlimited ordered sets of SPARD objects via template syntax. They resemble regular expressions but have much more power. SPARD expressions use a wide range of special characters as operators so the characters should be escaped with quotes when used as normal characters.
 
 Each expression is constructed with some operator which can be combined to create complex expression. You can use round brackets to change operators priority.
 
-| Expression          | Meaning                                  | Example                         |
-| ------------------- | ---------------------------------------- | ------------------------------- |
-| SPARD literal       | A set containing only this SPARD literal | abc                             |
-| (empty expression)  | An empty set                             |                                 |
+## Simple expressions
+
+Simple operators:
+
+| Expression          | Meaning                                  | Example                         | Set member example |
+| ------------------- | ---------------------------------------- | ------------------------------- | ------------------ |
+| SPARD literal       | A set containing only this SPARD object  | abc                             | abc                |
+| (empty expression)  | An empty set                             |                                 |                    |
+| .                   | Any symbol                               | .                               | a                  |
+
+There are also special operators that are used to match SPARD objects inside a sequence (for example, string).
+
+| Expression | Meaning                                                    | Example                | Set member example  |
+| ---------- | ---------------------------------------------------------- | ---------------------- | ------------------- |
+| _          | Any sequence of SPARD objects till the end of the sequence | _                      | abcd                |
+| ^          | The beginning of sequence (does not match any objects)     | ^a                     |                     |
+| %          | The end of sequence (does not match any objects)           | a%                     |                     |
+
+Logical operators:
+
+| Expression          | Meaning                                                                                         | Example                         |
+| ------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------- |
+| &                   | Logical AND between two or more sets                                                            | (a.)&(.b)                       |
+| &#124;              | Logical OR between two or more sets                                                             | a&#124;b                        |
+| !                   | Logical NOT (any sequence of length 0 or more which does not match expression to the right of ! | !(abc)                          |
+
+Range operator:
+
+| Expression | Meaning                                                                          | Example                         |
+| ---------- | -------------------------------------------------------------------------------- | ------------------------ |
+| -          | Objects bigger or equal than the left arg and lesser or equal than the right arg | a-z, abc-abr, 10-20             |
+
+Quantifiers:
+
+| Expression | Meaning                                   | Example          |
+| ---------- | ----------------------------------------- | ---------------- |
+| ?          | Zero or one occurrence of argument        | a?               |
+| +          | One or many occurrences of argument       | (abc)+           |
+| *          | Zero or many occurrences of argument      | .*               |
+| #          | Special number of occurrences of argument | a#5, (abc)#(1-3) |
+
+## Named sets
+
+SPARD expression and corresponding set of SPARD objects can get a name. This allows reuse of expressions in several places of other expression or in several expressions. Named sets are defined via definition operator _:=_. For example:
+
+`<Digit> := 0-9`
+
+Then this set can be used in other expression (for example, in expression which describes phone numbers):
+
+`<Digit>'-<Digit>#3'-<Digit>#3'-<Digit>#4`
+
+## SPARD functions
+
+TODO:
+
+## SPARD context
+
+TODO:
+
+## SPARD instructions
+
+TODO:
