@@ -94,18 +94,79 @@ Then set `<Double a>` matches sequence `aa`.
 
 There can be multiple definitions of the same set. These definitions would be all used in the order of their placement in the source code.
 
-## SPARD functions
+## Predefined named sets
+
+SPARD includes some predefined named sets which are usefull to describe some common string patterns.
+
+| Set    | Comment               | Definition         |
+| ------ | --------------------- | ------------------ |
+| `<BR>` | Line break characters | \r\n|\r|\n         |
+| `<SP>` | Space characters      | (system dependent) |
+| `<s>`  | Text line             | `[line](.*)`       |
+| `<t>`  | Multiline text        | `.*`               |
+| `<d>`  | Digit                 | `0-9`              |
+| `<i>`  | Integer               | ('+ &#124; '- &#124; )`<d>+` |
+
+# SPARD functions
+
+The SPARD function is main concept of SPARD language. The function allows to transform SPARD objects using template matching.
+
+Each function consists of one or many transformation rules, where each transformation rule has the form `SPARD expression =|=>|<= SPARD expression` and is places on separate line. Normal SPARD function can be applied in two directions. The arrow in the middle of the rule shows the direction at which this rule can be applied. The rule can be applied to the left (`<=`), to the right (`=>`) or to both directions (`=`). The default function application direction if from left to right. So during such function calls the rules which can only be applied from the right to the left are skipped.
+
+Each function is applied to sequence of SPARD objects (which can be a single SPARD object also). The logic of function application is simple:
+
+1. Start with empty result sequence.
+2. Walk through the rules which can be applied.
+3. If application direction if left to right, use rule left part as a matcher expression. Otherwise use rule right part. Use another rule part as a result expression.
+4. If the matcher expression matches any subsequence of input SPARD sequence of length of 1 or more (so that subsequence is contained in the set described by that matcher expression), append the result expression of that part to the result sequence.
+5. Is there is some data in input sequence that did not match to the rule, apply the same function again to this data (move to step 2). Otherwise stop the transformation and return formed result sequence.
+
+For example, we can transform input sequence "abcd" with rules:
+
+`ab => 0`<br />
+`a => 1`<br />
+`. => 2`
+
+The resulting sequence will be "022".
+
+With much more complex expressions we can achieve very complex transformations.
+
+## Named SPARD function
+
+SPARD functions can be named and called by name. Function name can be placed before each rule which belongs to the function or all function rules can be grouped in a named block.
+
+`f := a => b`
+
+`g := {`<br />
+`a => b`<br />
+`c => d`<br />
+`}`
+
+Function can be called by name with @ operator:
+
+`a => b(@f)c`
+
+Function can have parameters:
+
+`double := $x => $x$x`
+
+`a => @(double b)` (returns "bb")
+
+## Predefined SPARD functions
+
+Some functions are already defined in SPARD.
+
+| Function | Description | Example |
+| -------- | ----------- | ------- |
+| length | Input sequence length | @(length aaa) = 3 |
+| lower | Lowercase input | @(lower AAA) = aaa |
+| upper | Uppercase input | @(upper aaa) = AAA |
+| call | Applying an expression as a function | @(call "a => b" aaa) = bbb |
+
+# SPARD context
 
 TODO:
 
-## SPARD context
-
-TODO:
-
-## SPARD instructions
-
-TODO:
-
-## SPARD rules
+# SPARD instructions
 
 TODO:
