@@ -1,6 +1,6 @@
 SPARD is a programming language created with the purpose of describing data transformations.
 
-This wiki contains brief explanation of a SPARD syntax and examples of its usage.
+This wiki contains brief explanation of SPARD syntax and examples of its usage.
 
 # SPARD objects
 
