@@ -165,8 +165,85 @@ Some functions are already defined in SPARD.
 
 # SPARD context
 
-TODO:
+SPARD transformations can use a context to store some values needed for output generation. Context can contain unlimited number of variables each of them has a name (string literal) and a value (arbitrary SPARD object). Context variables can contain some part of the input or some computed values based on the input.
+
+Each SPARD variable is denoted by _$_ sign followed by variable name. Variable placed in function match part matches some part in the input and allows to use this part later. By default each variable matches single SPARD object (first object in SPARD sequence). To match more complex objects you can use variable types. Variable placed in function result part outputs its stored value.
+
+Once matched, the variable cannot change its value. Subsequent variable matches must match the same input value. Otherwise the match fails.
+
+For example, this expression doubles the input:
+
+`$x => $x$x`
+
+## Variable types
+
+A variable can have a type which can be any SPARD expression. The variable with a type matches the same SPARD sequence as its type and stores matched value in the context. The type is denoted with _::_ operator.
+
+This expression allows fast copy of the input:
+
+`$x :: _ => $x`
 
 # SPARD instructions
 
-TODO:
+SPARD instructions are statements with special syntax which are placed inside square brackets (_[]_). They serve different purposes which are hard to achieve via regular SPARD syntax.
+
+## Unification
+
+The unification allows to assign a value to the variable or to make sure that two variables have the same value. The unification is denoted by _=_ operator. Here are the examples.
+
+`[$x = 0]` (value assignment)
+
+`[$x = $y]` (variable comparison. If both variables are undefined at the moment of unification, they are bound together and the unification of one of them will automatically lead to the unification of another one to the same value)
+
+## Modifiers
+
+Modifiers allows to change the transformation logic. They can can turned on or off. All modifiers are turned off by default. Here is the table of SPARD modifiers.
+
+| Modifier | Description |
+| -------- | ----------- |
+| ignoresp | Skip extra spaces in input |
+| left | Call function from right to left |
+| m | Save matched set as a variable with the name of that set |
+| match | Same as _m_ but apply also to nested matched sets |
+| lazy | Lazy algorithm of quantifiers, range, `<s>`, `<t>` and `<i>` sets |
+| line | Match line instead of the whole text for _^_, _%_ and _`_`_ |
+| lrec | Catch left recursion while matching set |
+| ci | Perform case insensitive match |
+
+Modifiers _ignoresp_, _ci_, _match_ and _lrec_ are inherited when set definitions match. Other modifiers are turned off.
+
+Match can be used to save input value without defining a variable. Values matched with set are saved under _match_ variable as subvariables. For example, these expressions copy the strings of form `aaaa...a`.
+
+`<A> := a`<br />
+`[m]<A> => $(match A)`
+
+## Operators
+
+Operators allow special input processing. They can be self-sufficient or they can be applied to the expression on the right of them.
+
+| Operator | Description | Example |
+| -------- | ----------- | ------- |
+| foreach | Allows to use variable with several values produced by subsequent calls of some function |`[foreach $x @f] => $x` |
+| one | Allows only one match of the expression on the right | `[one](abc `&#124;` a) => 1` |
+| on | Turns on a modifier | `[on ci]` |
+| off | Turns off a modifier | `[off ci]` |
+| cont | Context match: matches an input with the expression but does not move along the input | `[cont](abc)def => 1` |
+| madd | Allows to add arbitrary match to the context | `a[madd var value] => $(match var)` |
+| debug | Stops the attached debugger at this point | `abc[debug]def => 1` |
+| time | Measure time spent on current expression match | `[time]<Set> => 1` |
+| cache | Memoize match result | `[cache]<t> => 1` |
+| any | Allows any character in expression string to match input | `[any]abcd => 1` |
+
+## Predicates
+
+The predicates allow to compare some values. They are constructed with _<_, _>_ and _!=_ operators. For example:
+
+`($x :: _)[@(length $x) > 5] => $x`
+
+## Types definitions
+
+Variable types can be defined separately from variable usages. They are defined with the same _::_ operator. For example:
+
+`[$x :: ..]a($x)b($x)c => $x`
+
+Variable types can be defined on a separate line of SPARD program. Thus their definitions would be valid in all SPARD expressions of that program.
