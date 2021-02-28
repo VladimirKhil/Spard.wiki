@@ -2,6 +2,8 @@ SPARD is a programming language created with the purpose of describing data tran
 
 This wiki contains brief explanation of SPARD syntax and examples of its usage.
 
+You can see small SPARD examples in tests: https://github.com/VladimirKhil/Spard/blob/master/test/Spard.Test/TreeTransformerTests.cs
+
 # SPARD objects
 
 SPARD describe transformations of SPARD objects. Each SPARD object can be represented by a literal. Contrariwise SPARD literals have semantic in the form of some SPARD object. If you want to use SPARD, you must represent your data in terms of SPARD objects, make necessary transformations and then transform resulting SPARD objects back to your domain.
